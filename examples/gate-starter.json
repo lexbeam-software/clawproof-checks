@@ -1,0 +1,26 @@
+{
+  "policy_version": "1.0.0",
+  "target": "my-agent",
+  "answers": {
+    "01a": {"value": "unknown", "evidence": []},
+    "01b": {"value": "unknown", "evidence": []},
+    "02a": {"value": "unknown", "evidence": []},
+    "02b": {"value": "unknown", "evidence": []},
+    "03a": {"value": "unknown", "evidence": []},
+    "03b": {"value": "unknown", "evidence": []},
+    "04a": {"value": "unknown", "evidence": []},
+    "04b": {"value": "unknown", "evidence": []},
+    "05a": {"value": "unknown", "evidence": []},
+    "05b": {"value": "unknown", "evidence": []},
+    "06a": {"value": "unknown", "evidence": []},
+    "06b": {"value": "unknown", "evidence": []},
+    "07a": {"value": "unknown", "evidence": []},
+    "07b": {"value": "unknown", "evidence": []},
+    "08a": {"value": "unknown", "evidence": []},
+    "08b": {"value": "unknown", "evidence": []},
+    "09a": {"value": "unknown", "evidence": []},
+    "09b": {"value": "unknown", "evidence": []},
+    "10a": {"value": "unknown", "evidence": []},
+    "10b": {"value": "unknown", "evidence": []}
+  }
+}

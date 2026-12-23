@@ -82,3 +82,10 @@ class ActionTests(unittest.TestCase):
                                  capture_output=True, text=True)
             self.assertEqual(cli.returncode, 4)
             self.assertNotIn("Traceback", cli.stderr)
+
+    def test_starter_requires_review_for_all_twenty_controls(self):
+        starter = ROOT / "examples/gate-starter.json"
+        (self.workspace / "clawproof-gate.json").write_bytes(starter.read_bytes())
+        outputs, summary = self.run_action("clawproof-gate.json")
+        self.assertEqual(outputs, "decision=REVIEW\nscore=0\n")
+        self.assertEqual(summary.count("answer is unknown"), 20)
