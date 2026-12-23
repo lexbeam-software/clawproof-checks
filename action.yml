@@ -1,0 +1,39 @@
+name: Clawproof production gate
+description: Check declared AI agent controls against the bundled policy. Only PASS succeeds.
+author: Lexbeam Software
+branding:
+  icon: check-square
+  color: blue
+inputs:
+  declaration:
+    description: Path to the JSON declaration relative to the checked-out repository
+    required: false
+    default: clawproof-gate.json
+outputs:
+  decision:
+    description: PASS, REVIEW, BLOCK or INVALID
+    value: ${{ steps.evaluate.outputs.decision }}
+  score:
+    description: Coverage out of 100, empty for INVALID
+    value: ${{ steps.evaluate.outputs.score }}
+runs:
+  using: composite
+  steps:
+    - name: Evaluate the declaration
+      id: evaluate
+      shell: bash
+      env:
+        DECLARATION: ${{ inputs.declaration }}
+        ACTION_DIR: ${{ github.action_path }}
+      run: python3 -I "$ACTION_DIR/scripts/github_action.py"
+    - name: Require PASS
+      shell: bash
+      env:
+        DECISION: ${{ steps.evaluate.outputs.decision }}
+      run: |
+        case "$DECISION" in
+          PASS) exit 0 ;;
+          REVIEW) echo "::error::Clawproof requires review. See the job summary." ; exit 2 ;;
+          BLOCK) echo "::error::A critical Clawproof control failed. See the job summary." ; exit 3 ;;
+          *) echo "::error::Clawproof could not evaluate the declaration. See the job summary." ; exit 4 ;;
+        esac
