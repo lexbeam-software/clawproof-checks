@@ -2,29 +2,28 @@ name: Validate checks
 
 on:
   pull_request:
-    paths:
-      - 'checks/**'
-      - 'skills/clawproof-audit/checks.json'
   push:
     branches: [main]
+
+permissions:
+  contents: read
 
 jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
 
-      - run: pip install pyyaml
+      - name: Test the CLI and action adapter
+        run: python3 -m unittest discover -s tests -v
 
-      - name: Validate YAML syntax
-        run: |
-          for f in checks/*.yaml; do
-            python -c "import yaml; yaml.safe_load(open('$f'))" || exit 1
-          done
+      - run: pip install pyyaml
 
       - name: Validate schema
         run: |
@@ -77,3 +76,37 @@ jobs:
               exit(1)
           print('OK — checks.json in sync')
           EOF
+
+  action:
+    name: Gate / ${{ matrix.decision }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {fixture: pass, decision: PASS, score: '100', outcome: success}
+          - {fixture: review, decision: REVIEW, score: '47', outcome: failure}
+          - {fixture: block, decision: BLOCK, score: '95', outcome: failure}
+          - {fixture: invalid, decision: INVALID, score: '', outcome: failure}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Place the pass fixture at the default path
+        if: matrix.fixture == 'pass'
+        run: cp examples/gate-pass.json clawproof-gate.json
+      - name: Run Clawproof
+        id: gate
+        uses: ./
+        continue-on-error: true
+        with:
+          declaration: ${{ matrix.fixture == 'pass' && 'clawproof-gate.json' || format('examples/gate-{0}.json', matrix.fixture) }}
+      - name: Check the decision, coverage and enforcement
+        env:
+          ACTUAL_DECISION: ${{ steps.gate.outputs.decision }}
+          ACTUAL_SCORE: ${{ steps.gate.outputs.score }}
+          ACTUAL_OUTCOME: ${{ steps.gate.outcome }}
+        run: |
+          test "$ACTUAL_DECISION" = "${{ matrix.decision }}"
+          test "$ACTUAL_SCORE" = "${{ matrix.score }}"
+          test "$ACTUAL_OUTCOME" = "${{ matrix.outcome }}"

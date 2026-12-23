@@ -61,6 +61,8 @@ def load_json(path: Path) -> dict[str, Any]:
         raise InputError(f"File not found: {path}") from exc
     except json.JSONDecodeError as exc:
         raise InputError(f"Invalid JSON in {path}: {exc.msg}") from exc
+    except (OSError, UnicodeError) as exc:
+        raise InputError(f"Cannot read UTF-8 JSON from {path}") from exc
     if not isinstance(data, dict):
         raise InputError(f"Expected a JSON object in {path}")
     return data
@@ -194,7 +196,7 @@ def evaluate(declaration: dict[str, Any], policy: dict[str, Any]) -> dict[str, A
                 )
             value = raw.get("value")
             evidence = raw.get("evidence", [])
-            if value not in VALID_ANSWERS:
+            if not isinstance(value, str) or value not in VALID_ANSWERS:
                 raise InputError(
                     f"answers.{question_id}.value must be one of {sorted(VALID_ANSWERS)}"
                 )
